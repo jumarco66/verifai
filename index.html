@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VerifAI - Detector de Noticias Fake</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
+        .scanning { animation: scan 2s linear infinite; }
+        @keyframes scan { 0% { transform: translateY(-100%); } 100% { transform: translateY(400%); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-6">
+
+    <header class="text-center my-12">
+        <h1 class="text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 mb-4">
+            VerifAI
+        </h1>
+        <p class="text-slate-400 text-lg">Análisis heurístico de credibilidad informativa</p>
+    </header>
+
+    <main class="w-full max-w-3xl glass p-8 rounded-3xl shadow-2xl">
+        <div class="mb-6">
+            <label class="block text-sm font-medium mb-2 text-slate-300">Pega el titular o el cuerpo de la noticia:</label>
+            <textarea id="newsInput" rows="6" 
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl p-4 text-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all"
+                placeholder="Ej: ¡Urgente! Científicos descubren que el agua de mar cura todas las enfermedades..."></textarea>
+        </div>
+
+        <button onclick="analyzeNews()" 
+            class="w-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition-all">
+            ANALIZAR CREDIBILIDAD
+        </button>
+
+        <div id="results" class="mt-8 hidden border-t border-slate-700 pt-8">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-semibold">Resultado del Análisis:</h3>
+                <span id="scoreBadge" class="px-4 py-1 rounded-full text-sm font-bold"></span>
+            </div>
+            
+            <div id="analysisDetails" class="space-y-4">
+                </div>
+        </div>
+    </main>
+
+    <script>
+        function analyzeNews() {
+            const text = document.getElementById('newsInput').value;
+            const resultsDiv = document.getElementById('results');
+            const details = document.getElementById('analysisDetails');
+            const badge = document.getElementById('scoreBadge');
+
+            if (text.length < 20) {
+                alert("Por favor, introduce un texto más largo para analizar.");
+                return;
+            }
+
+            resultsDiv.classList.remove('hidden');
+            details.innerHTML = "<div class='text-blue-400 animate-pulse'>Escaneando patrones de desinformación...</div>";
+
+            // Simulación de análisis (Lógica Heurística)
+            setTimeout(() => {
+                let score = 100;
+                let findings = [];
+
+                // 1. Análisis de Mayúsculas (Clickbait común)
+                const caps = text.replace(/[^A-Z]/g, "").length;
+                if (caps > text.length * 0.2) {
+                    score -= 30;
+                    findings.push("⚠️ Exceso de mayúsculas detectado (Patrón de clickbait).");
+                }
+
+                // 2. Palabras de Urgencia/Sensacionalismo
+                const redFlags = ["URGENTE", "REVELADO", "INCREÍBLE", "DIFUNDE", "NO LO CREERÁS", "MIRA ANTES DE QUE LO BORREN"];
+                let flagsFound = redFlags.filter(word => text.toUpperCase().includes(word));
+                if (flagsFound.length > 0) {
+                    score -= 25;
+                    findings.push("⚠️ Uso de lenguaje sensacionalista o alarmista.");
+                }
+
+                // 3. Puntuación excesiva
+                if ((text.match(/!/g) || []).length > 3) {
+                    score -= 15;
+                    findings.push("⚠️ Uso excesivo de signos de exclamación.");
+                }
+
+                // Mostrar resultados
+                details.innerHTML = findings.map(f => `<div class='bg-slate-800 p-3 rounded-lg text-slate-300'>${f}</div>`).join('') || 
+                                   "<div class='bg-emerald-900/30 p-3 rounded-lg text-emerald-400'>✅ No se detectaron patrones obvios de noticias falsas.</div>";
+
+                if (score > 70) {
+                    badge.innerText = "ALTA CREDIBILIDAD";
+                    badge.className = "px-4 py-1 rounded-full text-sm font-bold bg-emerald-500/20 text-emerald-400";
+                } else if (score > 40) {
+                    badge.innerText = "SOSPECHOSA";
+                    badge.className = "px-4 py-1 rounded-full text-sm font-bold bg-yellow-500/20 text-yellow-400";
+                } else {
+                    badge.innerText = "ALTO RIESGO DE FAKE";
+                    badge.className = "px-4 py-1 rounded-full text-sm font-bold bg-red-500/20 text-red-400";
+                }
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
